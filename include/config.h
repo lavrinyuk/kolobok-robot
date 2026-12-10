@@ -1,0 +1,27 @@
+#pragma once
+#include <cstdint>
+
+// Пины ESP32-S3
+constexpr int MOTOR_IN1_PIN = 4;
+constexpr int MOTOR_IN2_PIN = 5;
+constexpr int SERVO_PIN = 16;
+constexpr int LED_PIN = 12;
+
+// Wi-Fi
+constexpr const char* WIFI_SSID = "Kolobok";
+constexpr const char* WIFI_PASS = "12345678";
+
+// Управление
+constexpr int SERVO_CENTER_ANGLE = 95;
+constexpr int SERVO_MIN_ANGLE = 50;
+constexpr int SERVO_MAX_ANGLE = 130;
+
+// ШИМ
+constexpr uint32_t MOTOR_PWM_FREQ = 1000;
+constexpr uint8_t  MOTOR_PWM_RES  = 8;
+
+constexpr uint32_t SERVO_PWM_FREQ = 50;
+constexpr uint8_t  SERVO_PWM_RES  = 14;
+
+constexpr uint32_t SERVO_MIN_US   = 500;
+constexpr uint32_t SERVO_MAX_US   = 2400;
