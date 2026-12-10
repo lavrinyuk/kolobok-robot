@@ -6,4 +6,5 @@ public:
     void setMotorSpeed(int speed);
     void setServoAngle(int angle);
     void stop();
+    void setLed(bool state);
 };

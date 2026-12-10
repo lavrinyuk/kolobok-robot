@@ -7,6 +7,8 @@ void Actuators::begin() {
     ledcAttach(MOTOR_IN2_PIN, MOTOR_PWM_FREQ, MOTOR_PWM_RES);
     ledcAttach(SERVO_PIN, SERVO_PWM_FREQ, SERVO_PWM_RES);
     stop();
+    
+    pinMode(LED_PIN, OUTPUT);
 }
 
 void Actuators::setMotorSpeed(int speed) {
@@ -33,4 +35,12 @@ void Actuators::setServoAngle(int angle) {
 void Actuators::stop() {
     setMotorSpeed(0);
     setServoAngle(SERVO_CENTER_ANGLE);
+}
+
+void Actuators::setLed(bool state) {
+    if (state == true) {
+        digitalWrite(LED_PIN, HIGH);
+    } else {
+        digitalWrite(LED_PIN, LOW);
+    }
 }
