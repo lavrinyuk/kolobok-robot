@@ -9,6 +9,7 @@ void Actuators::begin() {
     stop();
     
     pinMode(LED_PIN, OUTPUT);
+    digitalWrite(LED_PIN, HIGH);
 }
 
 void Actuators::setMotorSpeed(int speed) {

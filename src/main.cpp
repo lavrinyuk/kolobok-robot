@@ -4,7 +4,7 @@
 #include "config.h"
 
 Actuators actuators;
-WebControl webControl;
+WebControl webControl(actuators);
 
 void setup() {
   Serial.begin(115200);
@@ -14,5 +14,5 @@ void setup() {
 }
 
 void loop() {
-  
+  webControl.update();
 }

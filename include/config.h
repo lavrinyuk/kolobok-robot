@@ -5,7 +5,7 @@
 constexpr int MOTOR_IN1_PIN = 4;
 constexpr int MOTOR_IN2_PIN = 5;
 constexpr int SERVO_PIN = 16;
-constexpr int LED_PIN = 12;
+constexpr int LED_PIN = 14;
 
 // Wi-Fi
 constexpr const char* WIFI_SSID = "Kolobok";

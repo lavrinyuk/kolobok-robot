@@ -1,11 +1,51 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Kolobok Control</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <p>Колобок - шарообразный робот</p>
+  <main class="app">
+    <header class="header">
+      <h1>KOLOBOK</h1>
+      <div id="statusBadge" class="badge offline">
+        <span class="dot"></span>
+        <span id="statusText">Нет связи</span>
+      </div>
+    </header>
+
+    <section class="telemetry">
+      <div class="metric">
+        <span class="label">Мотор</span>
+        <span id="mVal" class="value">0</span>
+      </div>
+      <div class="metric">
+        <span class="label">Серва</span>
+        <span id="sVal" class="value">94°</span>
+      </div>
+    </section>
+
+    <section class="joystick-wrap">
+      <div id="joyBase" class="joy-base">
+        <div class="crosshair-x"></div>
+        <div class="crosshair-y"></div>
+        <div class="deadzone-ring"></div>
+        <div id="joyKnob" class="joy-knob"></div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="slider-row">
+        <label for="speedLimit">Лимит мощности: <strong id="limitVal">70%</strong></label>
+        <input type="range" id="speedLimit" min="25" max="100" step="5" value="70">
+      </div>
+      <button id="ledBtn" class="led-btn">СВЕТОДИОД: ВЫКЛ</button>
+      <button id="stopBtn" class="stop-btn">АВАРИЙНЫЙ СТОП</button>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
 </body>
 </html>
