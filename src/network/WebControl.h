@@ -1,17 +1,13 @@
-#pragma once
-#include <ESPAsyncWebServer.h>
-#include "hardware/Actuators.h"
+#pragma onca
+#include "hardware/actuators/Actuators.h"
+#include "hardware/sensors/Imu.h"
 
 class WebControl {
-private:
-    Actuators& _actuators;
-    AsyncWebServer _server;
-    AsyncWebSocket _ws;
-    
-    void onWsEvent(AsyncWebSocket* server, AsyncWebSocketClient* client,
-                   AwsEventType type, void* arg, uint8_t* data, size_t len);
 public:
-    WebControl(Actuators& _actuators);
-    void begin();
-    void update();
+    void begin(Actuators& actuators, Imu& imu);
+    void sendTelemetry(float angleX, float angleY, float temp);
+    void update(Imu& imu);
+private:
+    Actuators* _actuators;
+    Imu* _imu;
 };

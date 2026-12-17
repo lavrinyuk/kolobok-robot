@@ -1,63 +1,61 @@
-#include <Arduino.h>
-#include <ArduinoJson.h>
-#include <LittleFS.h>
 #include <WiFi.h>
+#include <AsyncTCP.h>
+#include <ESPAsyncWebServer.h>
+#include <LittleFS.h>
 #include "config.h"
+#include "hardware/actuators/Actuators.h"
+#include "hardware/sensors/Imu.h"
 #include "WebControl.h"
 
-WebControl::WebControl(Actuators& actuators)
-    : _actuators(actuators), _server(80), _ws("/ws") {}
+AsyncWebServer server(80);
 
-void WebControl::begin() {
-    pinMode(LED_PIN, OUTPUT);
-    digitalWrite(LED_PIN, LOW);
-
-    LittleFS.begin(true);
+void WebControl::begin(Actuators &actuators, Imu &imu)
+{
+    _actuators = &actuators;
+    _imu = &imu;
 
     WiFi.softAP(WIFI_SSID, WIFI_PASS);
-    WiFi.setTxPower(WIFI_POWER_11dBm);
+    WiFi.setSleep(false);
+    LittleFS.begin(true);
 
-    _ws.onEvent([this](AsyncWebSocket* server, AsyncWebSocketClient* client,
-                       AwsEventType type, void* arg, uint8_t* data, size_t len) {
-        onWsEvent(server, client, type, arg, data, len);
+    server.on("/getAllData", HTTP_GET, [this](AsyncWebServerRequest *request) {
+        char buf[48];
+        snprintf(buf, sizeof(buf), "%.1f,%.1f,%.1f", _imu->getAngleX(), _imu->getAngleY(), _imu->getTemp());
+        request->send(200, "text/plain", buf);
     });
 
-    _server.addHandler(&_ws);
-    _server.serveStatic("/", LittleFS, "/web").setDefaultFile("index.html");
-    _server.begin();
-}
+    // Управление мотором и серво
+    server.on("/action", HTTP_GET, [this](AsyncWebServerRequest *request) {
+        Serial.print("UpAction: ");
+        if (request->hasParam("speed") && request->hasParam("turn")) {
+            String speedValue = request->getParam("speed")->value();
+            String turnValue = request->getParam("turn")->value();
+            Serial.println("speed - " + speedValue + ", turn - " + turnValue);
+            _actuators->setMotorSpeed(speedValue.toInt());
+            _actuators->setServoAngle(turnValue.toInt());
+            request->send(200, "text/plain", "OK");
+        } if (request->hasParam("sos")) {
+            String sosState = request->getParam("sos")->value();
+            Serial.println("SOS - " + sosState);
+            if (sosState == "1") _actuators->setRgbLed(255, 0, 0);
+            else _actuators->setRgbLed(0, 255, 0);
+            request->send(200, "text/plain", "OK");
+        } else request->send(400, "text/plain", "No state");
+    });
 
-void WebControl::update() {
-    _ws.cleanupClients();
-}
+    // Запись PID
+    server.on("/setPid", HTTP_GET, [this](AsyncWebServerRequest *request) {
+        Serial.print("UpSetPid: ");
+        if (request->hasParam("kp") && request->hasParam("ki") && request->hasParam("kd") ) {
+            String Kp = request->getParam("kp")->value();
+            String Ki = request->getParam("ki")->value();
+            String Kd = request->getParam("kd")->value();
 
-void WebControl::onWsEvent(AsyncWebSocket* server, AsyncWebSocketClient* client,
-                           AwsEventType type, void* arg, uint8_t* data, size_t len) {
-    if (type == WS_EVT_DISCONNECT) {
-        _actuators.stop();
-        return;
-    }
+            Serial.println("Kp - " + Kp + ", Ki - " + Ki + ", Kd - " + Kd);
+            request->send(200, "text/plain", "OK");
+        } else request->send(400, "text/plain", "No state");
+    });
 
-    if (type == WS_EVT_DATA) {
-        AwsFrameInfo* info = (AwsFrameInfo*)arg;
-        if (!info->final || info->index != 0 || info->len != len || info->opcode != WS_TEXT) {
-            return;
-        }
-
-        JsonDocument doc;
-        if (deserializeJson(doc, data, len)) return;
-
-        const char* cmd = doc["cmd"];
-        if (!cmd) return;
-
-        if (strcmp(cmd, "drive") == 0) {
-            if (doc["m"].is<int>()) _actuators.setMotorSpeed(doc["m"]);
-            if (doc["s"].is<int>()) _actuators.setServoAngle(doc["s"]);
-        } else if (strcmp(cmd, "led") == 0) {
-            bool state = doc["state"] | false;
-            digitalWrite(LED_PIN, state ? HIGH : LOW);
-        } else if (strcmp(cmd, "stop") == 0) {
-            _actuators.stop();
-        }
-    }
+    server.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
+    server.begin();
 }

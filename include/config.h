@@ -4,8 +4,10 @@
 // Пины ESP32-S3
 constexpr int MOTOR_IN1_PIN = 4;
 constexpr int MOTOR_IN2_PIN = 5;
-constexpr int SERVO_PIN = 16;
-constexpr int LED_PIN = 14;
+constexpr int SERVO_PIN = 14;
+constexpr int LED_RGB_PIN = 48;
+constexpr int I2C_SDA = 8;
+constexpr int I2C_SCL = 9;
 
 // Wi-Fi
 constexpr const char* WIFI_SSID = "Kolobok";
@@ -13,7 +15,7 @@ constexpr const char* WIFI_PASS = "12345678";
 
 // Управление
 constexpr int SERVO_CENTER_ANGLE = 95;
-constexpr int SERVO_MIN_ANGLE = 50;
+constexpr int SERVO_MIN_ANGLE = 60;
 constexpr int SERVO_MAX_ANGLE = 130;
 
 // ШИМ
