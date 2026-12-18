@@ -18,6 +18,12 @@ constexpr int SERVO_CENTER_ANGLE = 95;
 constexpr int SERVO_MIN_ANGLE = 60;
 constexpr int SERVO_MAX_ANGLE = 130;
 
+constexpr float PID_X_KP = 0.0f;
+constexpr float PID_X_KI = 0.0f;
+constexpr float PID_X_KD = 0.0f;
+constexpr unsigned long LOOP_FREQ_HZ = 100;
+constexpr unsigned long LOOP_PERIOD_US = 1000000 / LOOP_FREQ_HZ; // 10мс
+
 // ШИМ
 constexpr uint32_t MOTOR_PWM_FREQ = 1000;
 constexpr uint8_t  MOTOR_PWM_RES  = 8;
@@ -27,3 +33,4 @@ constexpr uint8_t  SERVO_PWM_RES  = 14;
 
 constexpr uint32_t SERVO_MIN_US   = 500;
 constexpr uint32_t SERVO_MAX_US   = 2400;
+

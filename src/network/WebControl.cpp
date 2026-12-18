@@ -5,14 +5,18 @@
 #include "config.h"
 #include "hardware/actuators/Actuators.h"
 #include "hardware/sensors/Imu.h"
+#include "control/Pid.h"
+#include "control/MotionController.h"
 #include "WebControl.h"
 
 AsyncWebServer server(80);
 
-void WebControl::begin(Actuators &actuators, Imu &imu)
+void WebControl::begin(Actuators &actuators, MotionController &motionController, Imu &imu, Pid &pid)
 {
     _actuators = &actuators;
+    _motionController = &motionController;
     _imu = &imu;
+    _pid = &pid;
 
     WiFi.softAP(WIFI_SSID, WIFI_PASS);
     WiFi.setSleep(false);
@@ -31,10 +35,9 @@ void WebControl::begin(Actuators &actuators, Imu &imu)
             String speedValue = request->getParam("speed")->value();
             String turnValue = request->getParam("turn")->value();
             Serial.println("speed - " + speedValue + ", turn - " + turnValue);
-            _actuators->setMotorSpeed(speedValue.toInt());
-            _actuators->setServoAngle(turnValue.toInt());
+            _motionController->setMove(speedValue.toInt(), turnValue.toInt());
             request->send(200, "text/plain", "OK");
-        } if (request->hasParam("sos")) {
+        } else if (request->hasParam("sos")) {
             String sosState = request->getParam("sos")->value();
             Serial.println("SOS - " + sosState);
             if (sosState == "1") _actuators->setRgbLed(255, 0, 0);
@@ -52,6 +55,7 @@ void WebControl::begin(Actuators &actuators, Imu &imu)
             String Kd = request->getParam("kd")->value();
 
             Serial.println("Kp - " + Kp + ", Ki - " + Ki + ", Kd - " + Kd);
+            _pid->setGains(Kp.toFloat(), Ki.toFloat(), Kd.toFloat());
             request->send(200, "text/plain", "OK");
         } else request->send(400, "text/plain", "No state");
     });
