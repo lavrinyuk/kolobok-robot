@@ -10,6 +10,7 @@ WebControl webControl;
 Imu imu;
 Actuators actuators;
 Pid pidX(PID_X_KP, PID_X_KI, PID_X_KD);
+Pid pidY(PID_Y_KP, PID_Y_KI, PID_Y_KD);
 MotionController motionContoller;
 unsigned long lastControlTime = 0;
 
@@ -20,7 +21,7 @@ void setup() {
 
   actuators.begin();
   imu.begin();
-  webControl.begin(actuators, motionContoller, imu, pidX);
+  webControl.begin(actuators, motionContoller, imu, pidY);
 
   lastControlTime = micros();
 }
@@ -32,6 +33,6 @@ void loop() {
   if (now - lastControlTime >= LOOP_PERIOD_US) {
     float dt = (now - lastControlTime) / 1000000.0f;
     lastControlTime = now;
-    motionContoller.update(imu.getAngleX(), dt, pidX, actuators);    
+    motionContoller.update(imu.getAngleX(), imu.getAngleY(), dt, pidX, pidY, actuators);    
   }
 }

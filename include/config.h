@@ -18,9 +18,14 @@ constexpr int SERVO_CENTER_ANGLE = 95;
 constexpr int SERVO_MIN_ANGLE = 60;
 constexpr int SERVO_MAX_ANGLE = 130;
 
-constexpr float PID_X_KP = 0.0f;
-constexpr float PID_X_KI = 0.0f;
-constexpr float PID_X_KD = 0.0f;
+constexpr float PID_X_KP = 0.3;
+constexpr float PID_X_KI = 0.05;
+constexpr float PID_X_KD = 0.03;
+
+constexpr float PID_Y_KP = 1.2;
+constexpr float PID_Y_KI = 0;
+constexpr float PID_Y_KD = 0.2;
+
 constexpr unsigned long LOOP_FREQ_HZ = 100;
 constexpr unsigned long LOOP_PERIOD_US = 1000000 / LOOP_FREQ_HZ; // 10мс
 

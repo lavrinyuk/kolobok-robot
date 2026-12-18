@@ -52,7 +52,7 @@ void WebControl::begin(Actuators &actuators, MotionController &motionController,
         if (request->hasParam("kp") && request->hasParam("ki") && request->hasParam("kd") ) {
             String Kp = request->getParam("kp")->value();
             String Ki = request->getParam("ki")->value();
-            String Kd = request->getParam("kd")->value();
+            String Kd =  request->getParam("kd")->value();
 
             Serial.println("Kp - " + Kp + ", Ki - " + Ki + ", Kd - " + Kd);
             _pid->setGains(Kp.toFloat(), Ki.toFloat(), Kd.toFloat());

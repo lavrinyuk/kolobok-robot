@@ -14,16 +14,23 @@ void MotionController::setMove(int speed, int angle) {
     _isStopped = shouldStop;
 }
 
-void MotionController::update(float currentAngleX, float dt, Pid &pidX, Actuators &actuators) {
+void MotionController::update(float currentAngleX, float currentAngleY, float dt, Pid &pidX, Pid &pidY, Actuators &actuators) {
     _pidX = &pidX;
+    _pidY = &pidY;
     _actuators = &actuators;
 
     if (_isStopped) {
         _actuators->setMotorSpeed(0);
-        float correction = _pidX->compute(0.0f, currentAngleX, dt);
-        int servoAngle = SERVO_CENTER_ANGLE + (int)correction;
+        float correctionMotor = _pidY->compute(0.0f, currentAngleY, dt);
+        int motorPower = (int)correctionMotor;
+        actuators.setMotorSpeed(motorPower);
+        // Serial.printf("Stopped=%d | AngleY=%.2f | CorrMotor=%.2f\n", _isStopped, currentAngleX, correctionMotor);
+
+        float correctionAngle = _pidX->compute(0.0f, currentAngleX, dt);
+        int servoAngle = SERVO_CENTER_ANGLE - (int)correctionAngle;
         actuators.setServoAngle(servoAngle);
-        Serial.printf("Stopped=%d | AngleX=%.2f | Corr=%.2f\n", _isStopped, currentAngleX, correction);
+        Serial.printf("AngleX=%.2f | Corr=%.2f | ServoCmd=%d\n", currentAngleX, correctionAngle, servoAngle);
+
     } else {
         _actuators->setMotorSpeed(_targetSpeed);
         _actuators->setServoAngle(_targetTurn);
