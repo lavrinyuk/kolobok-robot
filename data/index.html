@@ -3,6 +3,7 @@
 <html>
 <head>
   <meta charset="UTF-8">
+  <script src="chart.umd.min.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
   <title>КОЛОБОК</title>
   <link rel="stylesheet" href="style.css">
@@ -11,7 +12,7 @@
 <body>
 
   <h2>Управление Колобком</h2>
-
+  <canvas id="c" width="600" height="300"></canvas>
   <div class="pid-panel">
   <div class="pid-inputs">
     <input type="number" id="kp-input" placeholder="Kp" step="0.1" inputmode="decimal">

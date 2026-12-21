@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <ElegantOTA.h>
 #include "hardware/actuators/Actuators.h"
 #include "network/WebControl.h"
 #include "hardware/sensors/Imu.h"
@@ -35,4 +36,6 @@ void loop() {
     lastControlTime = now;
     motionContoller.update(imu.getAngleX(), imu.getAngleY(), dt, pidX, pidY, actuators);    
   }
+
+  ElegantOTA.loop();
 }

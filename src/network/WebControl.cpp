@@ -2,6 +2,7 @@
 #include <AsyncTCP.h>
 #include <ESPAsyncWebServer.h>
 #include <LittleFS.h>
+#include <ElegantOTA.h>
 #include "config.h"
 #include "hardware/actuators/Actuators.h"
 #include "hardware/sensors/Imu.h"
@@ -61,5 +62,6 @@ void WebControl::begin(Actuators &actuators, MotionController &motionController,
     });
 
     server.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
+    ElegantOTA.begin(&server);
     server.begin();
 }

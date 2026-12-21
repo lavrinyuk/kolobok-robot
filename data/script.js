@@ -21,8 +21,29 @@ kpInput.value = 0;
 kdInput.value = 0;
 kiInput.value = 0;
 
+// График 
+const chart = new Chart(document.getElementById('c'), {
+  type: 'line',
+  data: { labels: [], datasets: [{ label: 'Датчик', data: [] }] },
+  options: { animation: false, responsive: false, scales: {y: { min: -90, max: 90}} }
+});
+
+function addData(value) {
+  if (Number.isNaN(value)) return;
+
+  chart.data.labels.push('');
+  chart.data.datasets[0].data.push(value);
+
+  if (chart.data.labels.length > 20) {
+    chart.data.labels.shift();
+    chart.data.datasets[0].data.shift();
+  }
+
+  chart.update('none');
+}
+
 // ОПРОС ТЕЛЕМЕТРИИ
-setInterval(() => {
+function pollTelemetry() {
   fetch("/getAllData")
     .then(r => r.text())
     .then(data => {
@@ -31,6 +52,8 @@ setInterval(() => {
       let x = parseInt(parts[0]);
       let y = parseInt(parts[1]);
       let temp = parseInt(parts[2]);
+
+      addData(x);
 
       angleXText.innerHTML = "Угол X: " + x + "&deg;";
       angleXText.style.color =
@@ -50,9 +73,12 @@ setInterval(() => {
     .catch(() => {
       statusText.innerText = "СВЯЗЬ ПОТЕРЯНА";
       statusText.style.color = "#ff3d00";
+    })
+    .finally(() => {
+      setTimeout(pollTelemetry, 150);
     });
-}, 150);
-
+}
+pollTelemetry();
 // PID
 pidSendBtn.onclick = () => {
   let kp = kpInput.value;
@@ -63,7 +89,7 @@ pidSendBtn.onclick = () => {
     return alert("Заполните все значения!");
   }
 
-  fetch(`/setPid?kp=${kp}&ki=${kd}&kd=${ki}`)
+  fetch(`/setPid?kp=${kp}&ki=${ki}&kd=${kd}`)
     .then(r => {
       if (r.ok) {
         pidSendBtn.style.background = "#00e676";
@@ -148,4 +174,4 @@ window.onmouseup =
     stick.style.transform = "translate(0,0)";
 
     sendAction(0, 90, true);
-  };
+};
