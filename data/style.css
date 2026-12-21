@@ -7,7 +7,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 100vh;
+  min-height: 100dvh;
   justify-content: space-between;
   padding: 40px 0;
   box-sizing: border-box;
@@ -20,7 +20,12 @@ h2 {
   text-transform: uppercase;
   letter-spacing: 1px;
 }
-
+.canvas {
+  position: relative;
+  width: 95%;
+  max-width: 600px;
+  height: 200px;
+}
 .pid-panel {
   margin: 15px 0;
   display: flex;
@@ -86,6 +91,9 @@ h2 {
   background: radial-gradient(circle,
       rgba(0, 230, 118, 0.05) 0%,
       rgba(0, 0, 0, 0) 70%);
+  touch-action: none;
+  flex-shrink: 0;
+  aspect-ratio: 1 / 1;
 }
 
 #joystick-stick {

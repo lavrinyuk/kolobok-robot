@@ -18,7 +18,7 @@ unsigned long lastControlTime = 0;
 void setup() {
   Serial.begin(115200);
   Serial.println("ESP32: OK");
-  actuators.setRgbLed(0, 255, 0);
+  actuators.setRgbLed(0, 0, 255);
 
   actuators.begin();
   imu.begin();

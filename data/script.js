@@ -13,7 +13,6 @@ let kiInput = document.getElementById("ki-input");
 let pidSendBtn = document.getElementById("pid-send-btn");
 
 let isDragging = false;
-let maxR = 110;
 let lastSend = 0;
 
 // Значения по умолчанию при загрузке страницы
@@ -22,24 +21,39 @@ kdInput.value = 0;
 kiInput.value = 0;
 
 // График 
-const chart = new Chart(document.getElementById('c'), {
-  type: 'line',
-  data: { labels: [], datasets: [{ label: 'Датчик', data: [] }] },
-  options: { animation: false, responsive: false, scales: {y: { min: -90, max: 90}} }
+const chart = new Chart(document.getElementById("c"), {
+  type: "line",
+  data: {
+    labels: [],
+    datasets: [
+      { label: "Угол X", data: [], borderColor: "#00e676", pointRadius: 0 },
+      { label: "Угол Y", data: [], borderColor: "#00b0ff", pointRadius: 0 }
+    ]
+  },
+  options: {
+    animation: false,
+    scales: {
+      y: { min: -90, max: 90 }
+    },
+    responsive: true,
+    maintainAspectRatio: false
+  }
 });
 
-function addData(value) {
-  if (Number.isNaN(value)) return;
+function addData(x, y) {
+  if (Number.isNaN(x) || Number.isNaN(y)) return;
 
-  chart.data.labels.push('');
-  chart.data.datasets[0].data.push(value);
+  chart.data.labels.push("");
+  chart.data.datasets[0].data.push(x);
+  chart.data.datasets[1].data.push(y);
 
-  if (chart.data.labels.length > 20) {
+  if (chart.data.labels.length > 40) {
     chart.data.labels.shift();
     chart.data.datasets[0].data.shift();
+    chart.data.datasets[1].data.shift();
   }
 
-  chart.update('none');
+  chart.update("none");
 }
 
 // ОПРОС ТЕЛЕМЕТРИИ
@@ -53,8 +67,8 @@ function pollTelemetry() {
       let y = parseInt(parts[1]);
       let temp = parseInt(parts[2]);
 
-      addData(x);
-
+      addData(x, y);
+      
       angleXText.innerHTML = "Угол X: " + x + "&deg;";
       angleXText.style.color =
         Math.abs(x) < 25 ? "#00e676" : "#ff3d00";
@@ -124,20 +138,17 @@ function move(e) {
   }
 
   let rect = container.getBoundingClientRect();
+  let maxR = rect.width / 2;
 
   let x =
     (e.touches
       ? e.touches[0].clientX
-      : e.clientX) -
-    rect.left -
-    110;
+      : e.clientX) - rect.left - rect.width / 2
 
   let y =
     (e.touches
       ? e.touches[0].clientY
-      : e.clientY) -
-    rect.top -
-    110;
+      : e.clientY) - rect.top - rect.height / 2
 
   let dist = Math.sqrt(x * x + y * y);
 
